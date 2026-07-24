@@ -1,6 +1,6 @@
 {
   "title": "Glassbox \u2014 AI Service Observability",
-  "description": "One-screen story for the Glassbox AI Q&A service: traffic, latency, errors, token cost, cost-per-session, SLO burn, and a cross-signal log entry point. Signals: traces, metrics, and logs via OpenTelemetry.",
+  "description": "One-screen story for the Glassbox AI Q&A service: traffic, latency, errors, token cost, cost-per-session, SLO burn, a cross-signal log entry point, and a Local-vs-Production comparison group that splits the same code by deployment.environment. Signals: traces, metrics, and logs via OpenTelemetry.",
   "tags": [
     "glassbox",
     "ai",
@@ -9,65 +9,86 @@
   ],
   "layout": [
     {
-      "i": "b2b7d27b-5cfa-443f-a569-c090c32377bf",
+      "i": "d098d89b-003a-407b-9b96-4ead4b2b321f",
       "x": 0,
       "y": 0,
       "w": 6,
       "h": 3
     },
     {
-      "i": "b160240b-948e-4675-8aa5-ee54b58c7635",
+      "i": "ad52cd0d-c70d-4d7d-956c-47c159ba132f",
       "x": 6,
       "y": 0,
       "w": 6,
       "h": 3
     },
     {
-      "i": "4c00fa6b-8f5c-42d5-a976-48ee3b1a1e57",
+      "i": "940bab41-68f3-4659-9d31-b7de07cd9603",
       "x": 0,
       "y": 3,
       "w": 6,
       "h": 3
     },
     {
-      "i": "75a4d7f1-105c-4619-a417-8be54cdcf8d5",
+      "i": "c78fad93-3ea4-4cb6-8119-4ff1622364b7",
       "x": 6,
       "y": 3,
       "w": 6,
       "h": 3
     },
     {
-      "i": "a32ce60a-c156-444f-af36-25c620960721",
+      "i": "37a8905c-0123-46c6-8923-2cdfee515951",
       "x": 0,
       "y": 6,
       "w": 6,
       "h": 3
     },
     {
-      "i": "16804473-b94b-46ff-8793-2acd9c15f0be",
+      "i": "30d3487f-42b4-4049-8b8c-55e32b3ac003",
       "x": 6,
       "y": 6,
       "w": 6,
       "h": 3
     },
     {
-      "i": "36f82da5-25ff-4651-89d3-bfd1015094aa",
+      "i": "30867676-c6a0-4b3a-abef-898b569feee6",
       "x": 0,
       "y": 9,
       "w": 6,
       "h": 3
     },
     {
-      "i": "75b7815e-cc06-40ea-9338-cfc43a9af623",
+      "i": "e8e23add-8bd0-48b5-a328-4e64fa5a63af",
       "x": 6,
       "y": 9,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "i": "83bdf50d-7264-46f5-9380-b03f997d1ac8",
+      "x": 0,
+      "y": 12,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "i": "3683a3bd-1b55-4d4f-9589-650791f4e9fb",
+      "x": 6,
+      "y": 12,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "i": "76c74560-0bdb-48fc-9b15-8d85af8feeea",
+      "x": 0,
+      "y": 15,
       "w": 6,
       "h": 3
     }
   ],
   "widgets": [
     {
-      "id": "b2b7d27b-5cfa-443f-a569-c090c32377bf",
+      "id": "d098d89b-003a-407b-9b96-4ead4b2b321f",
       "title": "Request rate (req/s) by scenario",
       "description": "Throughput of /ask over time, split by scenario. Baseline for 'is traffic normal?' and the denominator you feel for error/SLO panels.",
       "panelTypes": "graph",
@@ -125,11 +146,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "008e9ab7-bf07-4006-aa22-305cdec3a3c4"
+        "id": "1e3dc295-2bb9-44e9-ae7b-4d4bd8239bee"
       }
     },
     {
-      "id": "b160240b-948e-4675-8aa5-ee54b58c7635",
+      "id": "ad52cd0d-c70d-4d7d-956c-47c159ba132f",
       "title": "Latency p50 / p95 / p99 (ms) by scenario",
       "description": "Tail latency from the ai_request_latency_ms histogram. The 'slow' scenario should stand out clearly at p95/p99.",
       "panelTypes": "graph",
@@ -261,11 +282,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "5c0e95d0-cfc6-4e4b-aa81-cbad37a9a50c"
+        "id": "31849ad1-85a7-4497-ac19-85d9809bc49d"
       }
     },
     {
-      "id": "4c00fa6b-8f5c-42d5-a976-48ee3b1a1e57",
+      "id": "940bab41-68f3-4659-9d31-b7de07cd9603",
       "title": "Error rate (%)",
       "description": "Share of requests that failed, as a formula over two counters. Reads as a percentage so a threshold ('>5%') is meaningful regardless of traffic volume.",
       "panelTypes": "graph",
@@ -351,11 +372,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "60ee61e6-b704-455a-9a51-68c68d01f81d"
+        "id": "b2977e7c-e28f-4f47-b929-356e719917b4"
       }
     },
     {
-      "id": "75a4d7f1-105c-4619-a417-8be54cdcf8d5",
+      "id": "c78fad93-3ea4-4cb6-8119-4ff1622364b7",
       "title": "Token usage (tokens/s): input vs output",
       "description": "Input vs output token throughput. Output tokens cost 5x input, so this shows what is actually driving spend.",
       "panelTypes": "graph",
@@ -434,11 +455,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "720e072a-9c9d-4dd8-bd45-dddae22d2041"
+        "id": "b42fe6de-3d9b-4e5f-92b6-91f59951691c"
       }
     },
     {
-      "id": "a32ce60a-c156-444f-af36-25c620960721",
+      "id": "37a8905c-0123-46c6-8923-2cdfee515951",
       "title": "Estimated spend (cumulative USD)",
       "description": "Running total of estimated cost. The line only goes up; its slope is your burn rate. Answers 'how much has this app cost so far?'",
       "panelTypes": "graph",
@@ -488,11 +509,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "6b9075ac-8d66-460d-9c10-7c5deefbaea7"
+        "id": "5fae551e-993f-46c4-8b47-81b530fd422c"
       }
     },
     {
-      "id": "16804473-b94b-46ff-8793-2acd9c15f0be",
+      "id": "30d3487f-42b4-4049-8b8c-55e32b3ac003",
       "title": "Top sessions by estimated cost (USD)",
       "description": "Cost attributed per session_id, ranked. Turns 'the app is expensive' into 'THIS session/user is expensive' \u2014 the actionable version.",
       "panelTypes": "table",
@@ -550,11 +571,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "25d201b2-13ae-4345-a42d-c3c0dd39faba"
+        "id": "dc7b71aa-cc87-43dc-a256-d6fe53b780fc"
       }
     },
     {
-      "id": "36f82da5-25ff-4651-89d3-bfd1015094aa",
+      "id": "30867676-c6a0-4b3a-abef-898b569feee6",
       "title": "% requests under 2000ms SLO",
       "description": "SLO attainment = requests_under_slo / requests_total * 100. Watch it stay above the target line (e.g. 99%); a dip means the error budget is burning.",
       "panelTypes": "graph",
@@ -640,11 +661,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "1e6b65f9-76c0-4351-a361-1358b895c00e"
+        "id": "90c0b179-87d9-4810-b9f6-032c9289ab0f"
       }
     },
     {
-      "id": "75b7815e-cc06-40ea-9338-cfc43a9af623",
+      "id": "e8e23add-8bd0-48b5-a328-4e64fa5a63af",
       "title": "Recent error logs (cross-signal entry point)",
       "description": "The structured error logs. Each row carries trace_id + session_id: click a trace_id to jump to the exact trace, then find its spike in the metric panels above. This is the trace<->log<->metric loop.",
       "panelTypes": "list",
@@ -720,7 +741,237 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "c84a4be4-434b-4b06-87f0-dbe297be6a2b"
+        "id": "c7025067-1318-4afc-82d5-ff7ffd1d8f64"
+      }
+    },
+    {
+      "id": "83bdf50d-7264-46f5-9380-b03f997d1ac8",
+      "title": "Local vs Production \u2014 p95 latency (ms)",
+      "description": "The SAME endpoint's p95 latency, split by deployment.environment. Local is tight and predictable; production shows real-world variance (network hops, cold starts, provider jitter). This is 'works on my machine' vs reality, made measurable.",
+      "panelTypes": "graph",
+      "yAxisUnit": "ms",
+      "fillSpans": false,
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "softMax": null,
+      "softMin": null,
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "queryName": "A",
+              "aggregateAttribute": {
+                "key": "ai_request_latency_ms",
+                "dataType": "float64",
+                "type": "Histogram",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "p95",
+              "timeAggregation": "",
+              "spaceAggregation": "p95",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [
+                {
+                  "key": "deployment.environment",
+                  "dataType": "string",
+                  "type": "tag",
+                  "isColumn": false,
+                  "isJSON": false
+                }
+              ],
+              "expression": "A",
+              "disabled": false,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "{{deployment.environment}}",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": []
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "7f609459-7a01-4d1d-afcb-41cebd491f50"
+      }
+    },
+    {
+      "id": "3683a3bd-1b55-4d4f-9589-650791f4e9fb",
+      "title": "Local vs Production \u2014 error rate (%)",
+      "description": "Error rate split by environment. Locally, failures are mostly the simulated `fail` scenario; in production, transient failures also show up organically. Same code, two different realities.",
+      "panelTypes": "graph",
+      "yAxisUnit": "percent",
+      "fillSpans": false,
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "softMax": null,
+      "softMin": null,
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "queryName": "A",
+              "aggregateAttribute": {
+                "key": "ai_request_errors_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [
+                {
+                  "key": "deployment.environment",
+                  "dataType": "string",
+                  "type": "tag",
+                  "isColumn": false,
+                  "isJSON": false
+                }
+              ],
+              "expression": "A",
+              "disabled": true,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "",
+              "reduceTo": "sum"
+            },
+            {
+              "dataSource": "metrics",
+              "queryName": "B",
+              "aggregateAttribute": {
+                "key": "ai_requests_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [
+                {
+                  "key": "deployment.environment",
+                  "dataType": "string",
+                  "type": "tag",
+                  "isColumn": false,
+                  "isJSON": false
+                }
+              ],
+              "expression": "B",
+              "disabled": true,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": [
+            {
+              "queryName": "F1",
+              "expression": "A/B*100",
+              "legend": "{{deployment.environment}}",
+              "disabled": false
+            }
+          ]
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "a939f394-121e-4a76-a1ad-b95dcbd8e6cc"
+      }
+    },
+    {
+      "id": "76c74560-0bdb-48fc-9b15-8d85af8feeea",
+      "title": "Local vs Production \u2014 estimated spend (USD)",
+      "description": "Cumulative estimated spend split by environment. Confirms cost is consistent across the same code \u2014 or reveals prod retries/latency quietly inflating it.",
+      "panelTypes": "graph",
+      "yAxisUnit": "none",
+      "fillSpans": false,
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "softMax": null,
+      "softMin": null,
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "queryName": "A",
+              "aggregateAttribute": {
+                "key": "ai_estimated_cost_usd_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "increase",
+              "timeAggregation": "increase",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [
+                {
+                  "key": "deployment.environment",
+                  "dataType": "string",
+                  "type": "tag",
+                  "isColumn": false,
+                  "isJSON": false
+                }
+              ],
+              "expression": "A",
+              "disabled": false,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "{{deployment.environment}}",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": []
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "071f6348-9dc8-4ca8-b2a0-3ae0ca399d70"
       }
     }
   ],

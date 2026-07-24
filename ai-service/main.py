@@ -46,7 +46,7 @@ configure_logging(build_otel_logging_handler(logger_provider))
 
 logger = logging.getLogger("glassbox")
 tracer = trace.get_tracer("glassbox.ai_service")
-app_metrics = AppMetrics()
+app_metrics = AppMetrics(deploy_env=settings.deploy_env)
 
 # Gemini runs on Vertex AI. Authentication is GCP Application Default
 # Credentials (the VM's service account in production, `gcloud auth
@@ -147,6 +147,7 @@ async def ask(request: AskRequest) -> AskResponse:
         logger.info(
             "ask_request_complete",
             extra={
+                "deployment.environment": settings.deploy_env,
                 "scenario": scenario.value,
                 "session_id": session_id,
                 "question_preview": question_preview(request.question),

@@ -41,10 +41,16 @@ def configure_telemetry(settings: Settings) -> LoggerProvider:
     """
     # A Resource describes *what* is emitting telemetry. SigNoz uses
     # `service.name` to group all signals from this app under one service.
+    # `deployment.environment` is the OpenTelemetry semantic convention for
+    # "which environment is this?". Putting it on the Resource stamps it onto
+    # every trace, metric, and log this process emits, so local and production
+    # signals land in the same SigNoz instance and can be filtered/compared by
+    # environment. Value comes from the DEPLOY_ENV env var.
     resource = Resource.create(
         {
             "service.name": settings.service_name,
             "service.namespace": "glassbox",
+            "deployment.environment": settings.deploy_env,
         }
     )
 

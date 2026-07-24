@@ -60,6 +60,11 @@ class Settings:
     # --- OpenTelemetry ---
     otlp_endpoint: str
     service_name: str
+    # Which deployment this is: "local" or "production". Tagged onto every
+    # signal as the `deployment.environment` resource attribute so the exact
+    # same code running locally and in production can be filtered and compared
+    # side by side in one SigNoz instance — the core of the demo.
+    deploy_env: str
 
     @staticmethod
     def load() -> "Settings":
@@ -76,4 +81,5 @@ class Settings:
                 "OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317"
             ),
             service_name=os.getenv("OTEL_SERVICE_NAME", "ai-service"),
+            deploy_env=os.getenv("DEPLOY_ENV", "local"),
         )

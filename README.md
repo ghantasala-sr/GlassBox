@@ -152,10 +152,18 @@ Vertex AI enablement (API + IAM, no key), `.env`, liveness check — are in
 
 ## 5. Demo walkthrough
 
-The three scenarios exist so you can *manufacture* healthy, slow, and failing
-traffic on demand and watch each look different in SigNoz. (The slow delay and
-the failure are clearly labeled simulations in
-[`main.py`](ai-service/main.py) — nothing deceptive.)
+The three scenarios let you *manufacture* healthy, slow, and failing traffic on
+demand and watch each look different in SigNoz. (The slow delay and the failure
+are clearly labeled simulations in [`main.py`](ai-service/main.py) — nothing
+deceptive.) Every request is also tagged with `deployment.environment`
+(`DEPLOY_ENV` = `local` / `production`), so you run this same walkthrough in
+**both** environments and compare them — the centerpiece (Step 5).
+
+> **The core argument:** *Without observability, the gap between "works on my
+> machine" and "works in production" is invisible until a user complains. With
+> Glassbox's instrumentation, that gap is measurable, visible, and explainable —
+> you can literally see, in the same dashboard, how production conditions differ
+> from local conditions, for the exact same code.*
 
 ### Step 1 — a normal request (the happy path)
 
@@ -204,7 +212,30 @@ alone would miss.
 From the error-log panel, click a failed request's `trace_id` → land on the
 exact trace → see the flagged span → note the timestamp → find that same moment
 as the spike in the metric panels. **One incident, three signals, zero
-guessing.** This cross-signal loop is the core of the demo.
+guessing.** This cross-signal loop is the core of the per-request story.
+
+### Step 5 — Local vs Production: the same code, two realities *(centerpiece)*
+
+Run the exact same image in two places, distinguished only by `DEPLOY_ENV`:
+
+- **Local** — your machine, `DEPLOY_ENV=local`: controlled, predictable, no real
+  network variance, no concurrent users.
+- **Production** — the GCP VM, `DEPLOY_ENV=production`: publicly reachable and
+  subject to real network latency, cold starts, and provider jitter.
+
+Send the same normal/slow/fail traffic to each. **In SigNoz**, the **"Local vs
+Production" panel group** splits every series by `deployment.environment`:
+
+- **p95 latency** — local sits tight; production fans out. The gap is right
+  there on one chart, for identical code.
+- **error rate** — locally, failures are the *simulated* `fail` scenario; in
+  production, transient failures also appear **organically**.
+- **cost** — confirms spend is consistent, or exposes prod retries inflating it.
+
+**Simulated vs organic (state this when presenting):** `slow` and `fail` are
+deliberate simulations (labeled in [`main.py`](ai-service/main.py)). Any latency
+spread or transient error in the `production` series that appears *without*
+those scenarios is real-world behavior observed in production.
 
 ---
 
@@ -224,7 +255,7 @@ guessing.** This cross-signal loop is the core of the demo.
 
 | Criterion | How Glassbox addresses it |
 | --------- | ------------------------- |
-| **Potential Impact** | Every production AI app faces the slow/expensive/failing-and-blind problem. Glassbox is a drop-in pattern — trace the model call, attach cost, correlate logs — that any team can copy. Cost-per-session, especially, maps directly to real money. |
+| **Potential Impact** | Every production AI app faces the slow/expensive/failing-and-blind problem. Glassbox is a drop-in pattern — trace the model call, attach cost, correlate logs — that any team can copy. The environment-tagged **local-vs-production** comparison turns the invisible "works on my machine" gap into a measurable, on-screen delta for identical code. Cost-per-session maps directly to real money. |
 | **Technical Excellence** | Explicit OTel SDK setup (no hidden "magic"), all three pillars, a cost model, an SLO/error-budget metric, trace↔log correlation, keyless Gemini-on-Vertex auth (GCP ADC — no API key in production), clean typed modular Python, pinned deps, non-root Docker image. |
 | **Best Use of SigNoz** | Traces + metrics + logs, a story-driven dashboard, 3 non-trivial Query Builder queries (with a note on why each beats raw PromQL/LogQL), and alerts spanning **all three** pillars — including a genuinely log-based alert. See §8. |
 | **User Experience** | One endpoint, one `docker compose up`, one dashboard that reads top-to-bottom as a story. Scenarios make the value demonstrable in 60 seconds. |
@@ -244,12 +275,14 @@ looks like.*
 | Pillar | In Glassbox | Answers |
 | ------ | ----------- | ------- |
 | **Traces** | FastAPI request span + a manual `gemini_api_call` child span with `ai.*` attributes | *For this one request, where did the time go and why did it fail?* |
-| **Metrics** | 8 custom instruments in [`metrics.py`](ai-service/metrics.py), labeled by `scenario`/`session_id` | *Across all requests, what are the rate/latency/cost/error/SLO trends?* |
+| **Metrics** | 8 custom instruments in [`metrics.py`](ai-service/metrics.py), labeled by `scenario`/`session_id`/`deployment.environment` | *Across all requests, what are the rate/latency/cost/error/SLO trends?* |
 | **Logs** | One structured JSON line per request, carrying `trace_id` | *Give me the exact, queryable record — and a bridge back to the trace.* |
 
 They're designed to interlock: a metric tells you *something* is wrong, a log
 gives you the specific record, and its `trace_id` opens the trace that shows
-*why*.
+*why*. And every one of the three carries `deployment.environment` (from
+`DEPLOY_ENV`), so the same pillars can be filtered and compared across local and
+production in one instance — see *Local vs Production* below.
 
 ### Traces — what each span carries and why
 
@@ -297,9 +330,24 @@ Full per-panel spec: **[dashboards/README.md](dashboards/README.md)**. In short,
 top to bottom: **(1)** request rate → **(2)** latency p50/p95/p99 → **(3)**
 error rate % → **(4)** input vs output tokens → **(5)** cumulative spend →
 **(6)** top sessions by cost → **(7)** % under SLO → **(8)** recent error logs
-(the cross-signal entry point). It reads as: *how much traffic, how fast, how
-many errors, what's it costing, who's costing it, are we meeting our objective,
-and here's where to start digging.*
+(the cross-signal entry point) → **(9–11)** the **Local vs Production** group
+(latency / error rate / cost, split by `deployment.environment`). It reads as:
+*how much traffic, how fast, how many errors, what's it costing, who's costing
+it, are we meeting our objective, where to start digging, and how does the same
+code behave in production vs local.*
+
+### Local vs Production — the same code, different reality
+
+`deployment.environment` (from `DEPLOY_ENV`) tags every trace, metric, and log,
+so the identical Glassbox image reports as `local` from your machine and
+`production` from the GCP VM into one SigNoz. Panels 9–11 group latency, error
+rate, and cost by that label.
+
+- **Healthy:** the local and production tracks sit close together.
+- **What the gap means:** production p95 well above local = real network,
+  cold-start, and provider variance that "works on my machine" hid. That gap,
+  for *identical code*, is exactly what observability surfaces before a user
+  ever complains — the project's core argument, made literal on one chart.
 
 ### The 3 Query Builder queries (and why they beat raw PromQL/LogQL)
 

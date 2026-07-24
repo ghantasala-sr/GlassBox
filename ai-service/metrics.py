@@ -20,7 +20,13 @@ class AppMetrics:
     maps directly to a dashboard panel or alert described in the README.
     """
 
-    def __init__(self, meter_name: str = "glassbox.ai_service") -> None:
+    def __init__(
+        self, deploy_env: str = "local", meter_name: str = "glassbox.ai_service"
+    ) -> None:
+        # Attached to every metric point (not just the OTel resource) so the
+        # dashboard can reliably group/split metrics by environment — local vs
+        # production for the exact same code.
+        self.deploy_env = deploy_env
         meter = metrics.get_meter(meter_name)
 
         # Total requests, labeled by scenario + status. The denominator for
@@ -99,17 +105,19 @@ class AppMetrics:
         Centralizing this keeps the request handler readable and guarantees the
         instruments are always updated together with consistent labels.
         """
-        scenario_attrs = {"scenario": scenario}
-        status_attrs = {"scenario": scenario, "status": status}
+        # Every metric point carries the environment so panels can split
+        # local vs prod; scenario/status/session labels stack on top.
+        env = {"deployment.environment": self.deploy_env}
+        scenario_attrs = {"scenario": scenario, **env}
+        status_attrs = {"scenario": scenario, "status": status, **env}
+        session_attrs = {"session_id": session_id, **env}
 
         self.requests_total.add(1, status_attrs)
         self.request_latency_ms.record(latency_ms, scenario_attrs)
         self.input_tokens_total.add(input_tokens, scenario_attrs)
         self.output_tokens_total.add(output_tokens, scenario_attrs)
         self.estimated_cost_usd_total.add(estimated_cost_usd, scenario_attrs)
-        self.cost_per_session_usd.add(
-            estimated_cost_usd, {"session_id": session_id}
-        )
+        self.cost_per_session_usd.add(estimated_cost_usd, session_attrs)
 
         if status == "error":
             self.request_errors_total.add(1, scenario_attrs)

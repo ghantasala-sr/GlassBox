@@ -10,7 +10,7 @@ uvicorn[standard]==0.34.0
 google-genai==2.14.0
 
 # --- Configuration ---
-pydantic==2.10.4
+pydantic==2.12.5
 python-dotenv==1.0.1
 
 # --- OpenTelemetry: API + SDK ---

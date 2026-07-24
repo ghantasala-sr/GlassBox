@@ -101,7 +101,8 @@ git clone <your-repo-url> glassbox && cd glassbox
 
 # Create the real environment file from the template.
 cp .env.example .env
-nano .env          # set GCP_PROJECT_ID + GEMINI_LOCATION, confirm OTEL endpoint + network
+nano .env          # set GCP_PROJECT_ID + GEMINI_LOCATION, DEPLOY_ENV=production,
+                   # confirm OTEL endpoint + network
 
 # Build and start the app (joins the SigNoz network from docker-compose.yml).
 docker compose up -d --build

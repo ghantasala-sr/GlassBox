@@ -64,6 +64,23 @@ All panels label by **`scenario`** wherever relevant, so `normal` / `slow` /
   `trace_id`, `session_id`, `scenario`.
 - **Reads:** the start of the **trace ↔ log ↔ metric** loop (see below).
 
+### 9–11. Local vs Production: Same Code, Different Reality — *metric (the centerpiece)*
+All three split the **same code** by `deployment.environment` (set from
+`DEPLOY_ENV` = `local` / `production`), grouping by that label:
+- **9. p95 latency by environment** — local is tight; production shows real
+  variance (network hops, cold starts, provider jitter).
+- **10. error rate (%) by environment** — formula `A/B*100` with both counters
+  grouped by environment. Local failures are mostly the simulated `fail`
+  scenario; production also shows transient failures organically.
+- **11. estimated spend by environment** — confirms cost is consistent for the
+  same code, or exposes prod retries/latency inflating it.
+
+> **Why this matters:** without observability, the gap between "works on my
+> machine" and "works in production" is invisible until a user complains. These
+> panels make that gap measurable and visible for identical code — filterable
+> in the same SigNoz instance because every signal carries
+> `deployment.environment`.
+
 ---
 
 ## The cross-signal workflow (panel 7 → 8 → trace → panels)
