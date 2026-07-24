@@ -20,7 +20,7 @@ import time
 import uuid
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from google import genai
@@ -77,6 +77,24 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def allow_private_network(request: Request, call_next):
+    """Best-effort Private Network Access support.
+
+    Chrome sends a preflight with `Access-Control-Request-Private-Network: true`
+    when a page from a *public* origin (the GCP VM) tries to call a
+    *private*/localhost backend. Echoing `Access-Control-Allow-Private-Network`
+    grants it. Browsers still often block public-HTTP → localhost regardless, so
+    the reliable path for the Local / Compare views is to open the console from
+    http://localhost:8099/ — the UI hints at this too.
+    """
+    response = await call_next(request)
+    if request.headers.get("access-control-request-private-network") == "true":
+        response.headers["Access-Control-Allow-Private-Network"] = "true"
+    return response
+
 
 # The single-page console, loaded once at startup and served at "/".
 _UI_PATH = Path(__file__).parent / "static" / "index.html"

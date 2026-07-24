@@ -80,6 +80,10 @@
   .cfg input { background:var(--card2); border:1px solid var(--border); border-radius:9px;
     color:var(--text); padding:8px 10px; font:inherit; font-size:12.5px; }
 
+  .hint { margin-top:16px; padding:12px 15px; border-radius:11px; font-size:13px; line-height:1.55;
+    background:rgba(251,191,36,.1); border:1px solid rgba(251,191,36,.34); color:#fde3a7; }
+  .hint a { color:#fff; }
+
   #out { margin-top:22px; display:flex; gap:18px; flex-wrap:wrap; }
   .result { flex:1; min-width:300px; padding:20px; }
   .result h3 { margin:0 0 4px; font-size:13px; text-transform:uppercase; letter-spacing:.09em; display:flex; align-items:center; gap:8px; }
@@ -157,6 +161,7 @@
         <input id="prodUrl" spellcheck="false" />
       </label>
     </div>
+    <div id="hint"></div>
   </section>
 
   <div id="out"></div>
@@ -181,6 +186,18 @@ $("#prodUrl").value  = cfg.prod;
 $("#signozLink").href = DEFAULTS.signoz;
 $("#localUrl").addEventListener("change", e => localStorage.setItem("gb_local", cfg.local = e.target.value.trim()));
 $("#prodUrl").addEventListener("change",  e => localStorage.setItem("gb_prod",  cfg.prod  = e.target.value.trim()));
+
+// Private Network Access: a page served from a public origin (the GCP VM) is
+// blocked by the browser from reaching your machine's localhost. Warn and point
+// to the local console, where both Local and Production work.
+const isLocalHost = h => /^(localhost|127\.0\.0\.1|\[?::1\]?)$/i.test(h);
+const publicOrigin = !isLocalHost(location.hostname);
+if (publicOrigin) {
+  $("#hint").innerHTML = "⚠︎ You're on the hosted console (<b>" + location.host +
+    "</b>). Browsers block a public page from reaching your machine's <b>localhost</b>, " +
+    "so <b>Local</b> and <b>Compare both</b> won't work here. Open " +
+    "<a href='" + cfg.local + "/'>" + cfg.local + "</a> to run the local-vs-production comparison.";
+}
 
 // Segmented controls.
 function seg(id) {
@@ -215,7 +232,11 @@ async function callOne(env, question, scenario) {
     const d = await r.json();
     return { env, ok:true, status:"ok", ...d, clientMs };
   } catch (err) {
-    return { env, ok:false, status:"error", error:"Could not reach "+urlFor(env)+" ("+err.message+"). Check the endpoint / CORS.", clientMs:performance.now()-started };
+    const localBlocked = env === "local" && publicOrigin;
+    const tip = localBlocked
+      ? " A public page can't reach your machine's localhost — open " + cfg.local + "/ to run Local / Compare."
+      : " Check the endpoint / CORS.";
+    return { env, ok:false, status:"error", error:"Could not reach "+urlFor(env)+" ("+err.message+")."+tip, clientMs:performance.now()-started };
   }
 }
 
