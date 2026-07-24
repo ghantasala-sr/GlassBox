@@ -24,8 +24,10 @@ All panels label by **`scenario`** wherever relevant, so `normal` / `slow` /
   zero = the service stopped receiving or handling traffic.
 
 ### 2. Latency p50 / p95 / p99 (ms) by scenario — *metric (from histogram)*
-- **Metric:** `ai_request_latency_ms` · three queries at **p50 / p95 / p99** ·
-  group by **`scenario`**.
+- **Metric:** `ai_request_latency_ms.bucket` · three queries at **p50 / p95 /
+  p99** · group by **`scenario`**. (SigNoz splits an OTel histogram into
+  `.bucket` / `.count` / `.sum` — percentiles are computed from `.bucket`, so
+  query that name, not the bare `ai_request_latency_ms`.)
 - **Reads:** tail latency, which is what users actually feel. Healthy = p95
   well under the 2000ms SLO for `normal`. The `slow` scenario spikes p95/p99
   by design, so this panel visibly separates a slow *dependency* from a slow
@@ -104,8 +106,8 @@ awkward in plain PromQL/LogQL — the track's "Query Builder vs PromQL/LogQL"
 framing.
 
 ### Query 1 — p95 latency grouped by scenario
-- **Data:** metric `ai_request_latency_ms` · aggregation **p95** · **group by
-  `scenario`**.
+- **Data:** metric `ai_request_latency_ms.bucket` · aggregation **p95** ·
+  **group by `scenario`**.
 - **Surfaces:** which *kind* of traffic is slow, not just that latency is high.
 - **Why Query Builder:** percentiles over an OTel histogram in PromQL mean
   hand-writing `histogram_quantile(0.95, sum(rate(..._bucket[5m])) by (le,
