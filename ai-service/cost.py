@@ -2,7 +2,8 @@
 
 Isolated in its own module so the pricing logic is easy to find, test, and
 reason about. The result is always an *estimate* — real billing is owned by
-Anthropic — but a good estimate is what makes cost observable per-request.
+Google (Vertex AI) — but a good estimate is what makes cost observable
+per-request.
 """
 
 from __future__ import annotations

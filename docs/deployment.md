@@ -15,12 +15,15 @@ gcloud compute instances create glassbox-vm \
   --image-family=debian-12 \
   --image-project=debian-cloud \
   --boot-disk-size=30GB \
-  --tags=glassbox
+  --tags=glassbox \
+  --scopes=cloud-platform
 ```
 
 - **`e2-medium`** (2 vCPU / 4 GB) comfortably runs the app + SigNoz for a demo.
   `e2-small` works if you keep traffic light.
 - **30 GB disk** gives ClickHouse room to store telemetry.
+- **`--scopes=cloud-platform`** lets the VM's service account call Vertex AI
+  via Application Default Credentials — no API key needed (see step 5).
 
 ---
 
@@ -65,25 +68,51 @@ before deploying the app.
 
 ---
 
-## 5. Configure and deploy the app
+## 5. Enable Vertex AI access
+
+Gemini is served through Vertex AI, so the project and the VM's service account
+need access — this one-time GCP setup is what replaces managing an API key.
+
+```bash
+# 1. Enable the Vertex AI API on your project.
+gcloud services enable aiplatform.googleapis.com
+
+# 2. Grant the VM's service account permission to call Vertex.
+#    (Use the VM's service account email — the project's default compute
+#    service account unless you set a custom one at VM creation.)
+gcloud projects add-iam-policy-binding "$GCP_PROJECT_ID" \
+  --member="serviceAccount:<vm-service-account-email>" \
+  --role="roles/aiplatform.user"
+```
+
+Gemini is a first-party Google model, so there is **no Model Garden terms
+acceptance** to click — once the Vertex AI API is enabled and the service
+account has `roles/aiplatform.user`, the model in `GEMINI_MODEL` is callable. If
+a specific model returns 404, it isn't offered in your `GEMINI_LOCATION`; pick
+another region (e.g. `us-central1`) or another model (e.g. `gemini-2.5-flash`).
+
+---
+
+## 6. Configure and deploy the app
 
 ```bash
 # Clone the repo onto the VM.
 git clone <your-repo-url> glassbox && cd glassbox
 
-# Create the real environment file from the template and fill in secrets.
+# Create the real environment file from the template.
 cp .env.example .env
-nano .env          # set ANTHROPIC_API_KEY, confirm OTEL endpoint + network
+nano .env          # set GCP_PROJECT_ID + GEMINI_LOCATION, confirm OTEL endpoint + network
 
 # Build and start the app (joins the SigNoz network from docker-compose.yml).
 docker compose up -d --build
 ```
 
-`.env` is git-ignored and never leaves the VM. No secrets are ever committed.
+`.env` is git-ignored and never leaves the VM. There is **no API key** — Vertex
+auth is the VM's service account (ADC) — so `.env` holds only non-secret config.
 
 ---
 
-## 6. Verify the service is live
+## 7. Verify the service is live
 
 From **outside** the VM (replace `<VM-IP>` with the external IP):
 
@@ -104,7 +133,7 @@ Open `http://<VM-IP>:3301` → **Services** → `ai-service`.
 
 ---
 
-## 7. Generate demo traffic (optional)
+## 8. Generate demo traffic (optional)
 
 To populate the dashboards with a mix of healthy, slow, and failing requests
 before a demo:
@@ -117,7 +146,7 @@ See [scripts/demo_traffic.sh](../scripts/demo_traffic.sh).
 
 ---
 
-## 8. Tear down
+## 9. Tear down
 
 ```bash
 gcloud compute instances delete glassbox-vm --zone=us-central1-a

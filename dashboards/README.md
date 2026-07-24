@@ -73,7 +73,7 @@ The point of instrumenting all three pillars is that they connect:
 1. **Metric** — panel 7 dips, or panel 3 spikes: *something is wrong.*
 2. **Log** — panel 8 shows the matching error log line with its `trace_id`.
 3. **Trace** — click that `trace_id` → open the exact trace → see the
-   `claude_api_call` span flagged `error=true` (or a 3s `slow` span).
+   `gemini_api_call` span flagged `error=true` (or a 3s `slow` span).
 4. **Back to metrics** — that same moment is the spike you saw in panels 2/3.
 
 One incident, followed cleanly across all three signals — no guessing.

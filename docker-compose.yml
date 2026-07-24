@@ -18,9 +18,18 @@ services:
     image: glassbox-ai-service:latest
     container_name: glassbox-ai-service
     restart: unless-stopped
-    # All secrets and config come from .env (never committed). See .env.example.
+    # All config comes from .env (never committed). See .env.example.
     env_file:
       - .env
+    # Gemini is called through Google Vertex AI. On a GCP VM the container
+    # reaches the metadata server and uses the VM's service account for
+    # Application Default Credentials automatically — no key file needed.
+    # For LOCAL runs, uncomment the two blocks below to mount your gcloud ADC
+    # file so the container can authenticate to Vertex.
+    # environment:
+    #   - GOOGLE_APPLICATION_CREDENTIALS=/gcp/adc.json
+    # volumes:
+    #   - ${HOME}/.config/gcloud/application_default_credentials.json:/gcp/adc.json:ro
     ports:
       # Expose the API so /health and /ask are reachable.
       - "8000:8000"

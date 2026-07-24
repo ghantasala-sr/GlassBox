@@ -1,9 +1,16 @@
 """Application configuration.
 
 Every value here is sourced from an environment variable so that nothing
-sensitive (API keys) and nothing environment-specific (pricing, endpoints)
-is baked into the code. See `.env.example` for the full list with
-placeholder values.
+sensitive and nothing environment-specific (pricing, endpoints) is baked into
+the code. See `.env.example` for the full list with placeholder values.
+
+The LLM is Google's Gemini, called through Vertex AI. That choice is
+deliberate: in production on GCP, Vertex authenticates via Application Default
+Credentials (the VM's service account), so there is no API key to store,
+rotate, or leak — the credential is the infrastructure. Locally, `gcloud auth
+application-default login` provides the same ADC. Gemini Flash is also a
+first-party Google model with very low per-token cost, which keeps the demo
+essentially free.
 """
 
 from __future__ import annotations
@@ -27,16 +34,21 @@ class Settings:
     values come from.
     """
 
-    # --- Anthropic API ---
-    anthropic_api_key: str
-    anthropic_model: str
+    # --- Google Vertex AI (how we reach Gemini) ---
+    # No API key: authentication is GCP Application Default Credentials.
+    gcp_project_id: str
+    # A region where the model is served (e.g. "us-central1"); "global" also works.
+    gemini_location: str
+    # Gemini model ID (e.g. "gemini-2.5-flash").
+    gemini_model: str
     max_tokens: int
 
     # --- Cost estimation (USD per 1K tokens) ---
-    # These are ESTIMATES. Real pricing changes over time, so both rates are
-    # configurable rather than hardcoded magic numbers. Defaults below reflect
-    # public Claude Sonnet pricing at build time and are clearly labeled as
-    # estimates in the API response and dashboards.
+    # These are ESTIMATES. Real pricing changes over time and Gemini-on-Vertex
+    # is billed by Google, so both rates are configurable rather than hardcoded
+    # magic numbers. Defaults reflect public Gemini 2.5 Flash pricing at build
+    # time and are clearly labeled as estimates in the API response and
+    # dashboards.
     input_cost_per_1k: float
     output_cost_per_1k: float
 
@@ -53,11 +65,12 @@ class Settings:
     def load() -> "Settings":
         """Build a Settings instance from the current environment."""
         return Settings(
-            anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", ""),
-            anthropic_model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-5"),
-            max_tokens=int(os.getenv("ANTHROPIC_MAX_TOKENS", "1024")),
-            input_cost_per_1k=_get_float("INPUT_COST_PER_1K", 0.003),
-            output_cost_per_1k=_get_float("OUTPUT_COST_PER_1K", 0.015),
+            gcp_project_id=os.getenv("GCP_PROJECT_ID", ""),
+            gemini_location=os.getenv("GEMINI_LOCATION", "us-central1"),
+            gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+            max_tokens=int(os.getenv("GEMINI_MAX_TOKENS", "1024")),
+            input_cost_per_1k=_get_float("INPUT_COST_PER_1K", 0.0003),
+            output_cost_per_1k=_get_float("OUTPUT_COST_PER_1K", 0.0025),
             slo_latency_ms=_get_float("SLO_LATENCY_MS", 2000.0),
             otlp_endpoint=os.getenv(
                 "OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317"

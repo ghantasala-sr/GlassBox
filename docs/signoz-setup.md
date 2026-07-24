@@ -94,7 +94,7 @@ the `name:` field to match.
 3. Open the SigNoz UI (`http://<VM-IP>:3301`).
    - **Services** → you should see **`ai-service`**.
    - **Traces** → a trace with a `POST /ask` server span and a
-     `claude_api_call` child span carrying `ai.*` attributes.
+     `gemini_api_call` child span carrying `ai.*` attributes.
    - **Logs** → a JSON log line with a matching `trace_id`.
    - **Metrics** → `ai_requests_total`, `ai_request_latency_ms`, etc.
 

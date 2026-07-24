@@ -18,7 +18,7 @@ class Scenario(str, Enum):
     labeled as a simulation in the request handler.
     """
 
-    NORMAL = "normal"  # Call Claude normally.
+    NORMAL = "normal"  # Call Gemini normally.
     SLOW = "slow"  # Add artificial latency (simulated slow dependency).
     FAIL = "fail"  # Raise a controlled error (simulated failure).
 

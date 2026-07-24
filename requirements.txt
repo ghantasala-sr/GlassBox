@@ -4,8 +4,10 @@
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 
-# --- Anthropic API client ---
-anthropic==0.42.0
+# --- Gemini via Google Vertex AI ---
+# The unified Google Gen AI SDK. With vertexai=True it authenticates using GCP
+# Application Default Credentials (no API key).
+google-genai==2.14.0
 
 # --- Configuration ---
 pydantic==2.10.4

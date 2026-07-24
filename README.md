@@ -5,7 +5,8 @@
 > was, how much it cost, and exactly why it failed — using OpenTelemetry and a
 > self-hosted **SigNoz**.
 
-Glassbox is a small FastAPI service that answers questions with Claude. That's
+Glassbox is a small FastAPI service that answers questions with Gemini (Google's
+LLM, on Vertex AI). That's
 the whole app — on purpose. The point isn't the app; it's that the app is
 instrumented so deeply that observability stops being abstract. A judge can
 send one request and watch it flow through **traces, metrics, and logs**, land
@@ -40,7 +41,7 @@ From the outside, all three look identical: "the app feels off." Glassbox makes
 each one a specific, clickable answer. Every `/ask` request emits:
 
 - a **trace** — the request broken into timed spans, with model, token, and
-  cost attributes on the `claude_api_call` span;
+  cost attributes on the `gemini_api_call` span;
 - **metrics** — rate, latency percentiles, token counts, estimated cost,
   errors, cost-per-session, and SLO attainment;
 - a **structured JSON log** — carrying the request's `trace_id`, so a trace and
@@ -80,9 +81,9 @@ One service, one VM, all three signals into one SigNoz.
   curl / demo   ── POST ──┼──▶│  Glassbox ai-service │                  │
   /ask          ── /health│   │  (FastAPI, Python)   │                  │
                           │   │                      │                  │
-                          │   │  POST /ask           │──┐ Anthropic API │
-                          │   │   ├─ FastAPI span     │  └───────────────┼──▶ Claude
-                          │   │   └─ claude_api_call  │                  │
+                          │   │  POST /ask           │──┐ Vertex AI (ADC)│
+                          │   │   ├─ FastAPI span     │  └───────────────┼──▶ Gemini
+                          │   │   └─ gemini_api_call  │                  │
                           │   └─────────┬────────────┘                  │
                           │             │ OTLP/gRPC :4317                │
                           │             │ (traces + metrics + logs)      │
@@ -125,9 +126,10 @@ Code map:
 #    See docs/signoz-setup.md.
 foundry install
 
-# 2. Configure secrets.
+# 2. Configure (no API key — Vertex uses GCP Application Default Credentials).
 cp .env.example .env
-#    edit .env: set ANTHROPIC_API_KEY (everything else has sane defaults)
+#    edit .env: set GCP_PROJECT_ID + GCP_REGION (everything else has defaults)
+#    locally, authenticate once: gcloud auth application-default login
 
 # 3. Build + run the app, joined to the SigNoz network.
 docker compose up -d --build
@@ -142,8 +144,9 @@ Open the SigNoz UI at `http://localhost:3301` → **Services → `ai-service`**.
 ### In production (GCP)
 
 A single small Compute Engine VM runs the app container and SigNoz together.
-Full steps — VM creation, minimal firewall rules, Docker install, `.env`,
-liveness check — are in **[docs/deployment.md](docs/deployment.md)**.
+Full steps — VM creation, minimal firewall rules, Docker install, one-time
+Vertex AI enablement (API + IAM, no key), `.env`, liveness check — are in
+**[docs/deployment.md](docs/deployment.md)**.
 
 ---
 
@@ -164,7 +167,7 @@ curl -s localhost:8000/ask -H 'content-type: application/json' \
 Response includes `answer`, `input_tokens`, `output_tokens`,
 `estimated_cost_usd`, `latency_ms`.
 
-**In SigNoz:** a trace with a `POST /ask` span and a `claude_api_call` child
+**In SigNoz:** a trace with a `POST /ask` span and a `gemini_api_call` child
 span (carrying `ai.model`, `ai.input_tokens`, `ai.estimated_cost_usd`, …). The
 request rate panel ticks up; latency sits well under the 2000ms SLO; the
 matching JSON log line shows `"status":"ok"` with the same `trace_id`.
@@ -176,7 +179,7 @@ curl -s localhost:8000/ask -H 'content-type: application/json' \
   -d '{"question":"Why so slow?","session_id":"bob","scenario":"slow"}'
 ```
 
-**In SigNoz:** the trace's `claude_api_call` span visibly spans ~3s. The
+**In SigNoz:** the trace's `gemini_api_call` span visibly spans ~3s. The
 **latency p95/p99 panel** jumps for `scenario=slow` while `normal` stays flat —
 you can *see* the slowness is isolated to that traffic. The **SLO panel** dips.
 Sustain it and the **high-p95-latency alert** fires.
@@ -211,7 +214,7 @@ guessing.** This cross-signal loop is the core of the demo.
 > vs fail) and a 2–3 minute recorded walkthrough link here.
 >
 > - `docs/img/dashboard-overview.png`
-> - `docs/img/trace-claude-api-call.png`
+> - `docs/img/trace-gemini-api-call.png`
 > - `docs/img/alert-fired.png`
 > - Demo video: _<link>_
 
@@ -222,7 +225,7 @@ guessing.** This cross-signal loop is the core of the demo.
 | Criterion | How Glassbox addresses it |
 | --------- | ------------------------- |
 | **Potential Impact** | Every production AI app faces the slow/expensive/failing-and-blind problem. Glassbox is a drop-in pattern — trace the model call, attach cost, correlate logs — that any team can copy. Cost-per-session, especially, maps directly to real money. |
-| **Technical Excellence** | Explicit OTel SDK setup (no hidden "magic"), all three pillars, a cost model, an SLO/error-budget metric, trace↔log correlation, clean typed modular Python, pinned deps, non-root Docker image. |
+| **Technical Excellence** | Explicit OTel SDK setup (no hidden "magic"), all three pillars, a cost model, an SLO/error-budget metric, trace↔log correlation, keyless Gemini-on-Vertex auth (GCP ADC — no API key in production), clean typed modular Python, pinned deps, non-root Docker image. |
 | **Best Use of SigNoz** | Traces + metrics + logs, a story-driven dashboard, 3 non-trivial Query Builder queries (with a note on why each beats raw PromQL/LogQL), and alerts spanning **all three** pillars — including a genuinely log-based alert. See §8. |
 | **User Experience** | One endpoint, one `docker compose up`, one dashboard that reads top-to-bottom as a story. Scenarios make the value demonstrable in 60 seconds. |
 | **Presentation Quality** | This README + the [Signals & Dashboards Explained](#8-signals--dashboards-explained) walkthrough are written so someone with zero context understands *what* was built and *why every signal decision was made.* |
@@ -240,7 +243,7 @@ looks like.*
 
 | Pillar | In Glassbox | Answers |
 | ------ | ----------- | ------- |
-| **Traces** | FastAPI request span + a manual `claude_api_call` child span with `ai.*` attributes | *For this one request, where did the time go and why did it fail?* |
+| **Traces** | FastAPI request span + a manual `gemini_api_call` child span with `ai.*` attributes | *For this one request, where did the time go and why did it fail?* |
 | **Metrics** | 8 custom instruments in [`metrics.py`](ai-service/metrics.py), labeled by `scenario`/`session_id` | *Across all requests, what are the rate/latency/cost/error/SLO trends?* |
 | **Logs** | One structured JSON line per request, carrying `trace_id` | *Give me the exact, queryable record — and a bridge back to the trace.* |
 
@@ -252,12 +255,12 @@ gives you the specific record, and its `trace_id` opens the trace that shows
 
 - **`POST /ask` span** (auto, FastAPI) — the request envelope: HTTP status,
   duration, route. This is boilerplate, so it's the one thing auto-instrumented.
-- **`claude_api_call` span** (manual, in [`main.py`](ai-service/main.py)) — the
+- **`gemini_api_call` span** (manual, in [`main.py`](ai-service/main.py)) — the
   part that matters, so it's built by hand. Attributes: `ai.model`,
   `ai.session_id`, `ai.scenario`, `ai.question_length`, `ai.input_tokens`,
   `ai.output_tokens`, `ai.estimated_cost_usd`. On failure it calls
   `span.record_exception()` and sets `error=true`.
-- **Healthy vs unhealthy:** healthy = a short `claude_api_call` with token/cost
+- **Healthy vs unhealthy:** healthy = a short `gemini_api_call` with token/cost
   attributes present. Unhealthy = a ~3s span (`slow`) or a red `error=true` span
   with a recorded exception (`fail`).
 

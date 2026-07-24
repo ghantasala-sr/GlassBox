@@ -1,7 +1,8 @@
 """Glassbox AI Q&A service.
 
-A single, deliberately small FastAPI app that answers questions with Claude and
-is instrumented so deeply that every request is fully explainable in SigNoz:
+A single, deliberately small FastAPI app that answers questions with Google's
+Gemini (via Vertex AI) and is instrumented so deeply that every request is
+fully explainable in SigNoz:
 
     trace  -> what happened, step by step, and how long each step took
     metric -> aggregate rate / latency / cost / error / SLO trends
@@ -18,8 +19,9 @@ import logging
 import time
 import uuid
 
-from anthropic import AsyncAnthropic
 from fastapi import FastAPI, HTTPException
+from google import genai
+from google.genai import types
 from opentelemetry import trace
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
@@ -45,7 +47,17 @@ configure_logging(build_otel_logging_handler(logger_provider))
 logger = logging.getLogger("glassbox")
 tracer = trace.get_tracer("glassbox.ai_service")
 app_metrics = AppMetrics()
-anthropic_client = AsyncAnthropic(api_key=settings.anthropic_api_key)
+
+# Gemini runs on Vertex AI. Authentication is GCP Application Default
+# Credentials (the VM's service account in production, `gcloud auth
+# application-default login` locally) — there is no API key to manage, which is
+# what makes this straightforward to run on GCP. An empty project_id falls back
+# to the ADC-detected project.
+genai_client = genai.Client(
+    vertexai=True,
+    project=settings.gcp_project_id or None,
+    location=settings.gemini_location,
+)
 
 app = FastAPI(
     title="Glassbox",
@@ -55,7 +67,7 @@ app = FastAPI(
 
 # Auto-instrument FastAPI so every HTTP request gets a top-level server span.
 # This is the one piece of auto-instrumentation we use — it is pure
-# boilerplate, and the manual `claude_api_call` child span (below) carries all
+# boilerplate, and the manual `gemini_api_call` child span (below) carries all
 # the domain-specific detail.
 FastAPIInstrumentor.instrument_app(
     app, tracer_provider=trace.get_tracer_provider()
@@ -70,12 +82,12 @@ async def health() -> dict[str, str]:
 
 @app.post("/ask", response_model=AskResponse)
 async def ask(request: AskRequest) -> AskResponse:
-    """Answer a question with Claude, fully instrumented end to end.
+    """Answer a question with Gemini, fully instrumented end to end.
 
     The flow, and what each part contributes to observability:
 
     1. Start a timer and resolve a session_id (for cost attribution).
-    2. Run the scenario-specific behavior inside a manual `claude_api_call`
+    2. Run the scenario-specific behavior inside a manual `gemini_api_call`
        span, attaching rich attributes (model, tokens, cost, scenario).
     3. Record metrics (rate, latency, tokens, cost, errors, SLO).
     4. Emit one structured, trace-linked JSON log line.
@@ -150,7 +162,7 @@ async def ask(request: AskRequest) -> AskResponse:
 async def _run_scenario(
     *, scenario: Scenario, question: str, session_id: str
 ) -> tuple[str, int, int, float]:
-    """Execute the request body inside the manual `claude_api_call` span.
+    """Execute the request body inside the manual `gemini_api_call` span.
 
     Returns (answer, input_tokens, output_tokens, estimated_cost_usd).
 
@@ -158,9 +170,9 @@ async def _run_scenario(
     model, token counts, and cost; on failure it records the exception and is
     flagged with `error=True` so it stands out in the SigNoz trace list.
     """
-    with tracer.start_as_current_span("claude_api_call") as span:
+    with tracer.start_as_current_span("gemini_api_call") as span:
         # Attributes known before the call — always useful for filtering.
-        span.set_attribute("ai.model", settings.anthropic_model)
+        span.set_attribute("ai.model", settings.gemini_model)
         span.set_attribute("ai.session_id", session_id)
         span.set_attribute("ai.scenario", scenario.value)
         span.set_attribute("ai.question_length", len(question))
@@ -180,7 +192,7 @@ async def _run_scenario(
                     detail="Simulated downstream failure (scenario=fail).",
                 )
 
-            answer, input_tokens, output_tokens = await _call_claude(question)
+            answer, input_tokens, output_tokens = await _call_gemini(question)
             estimated_cost = estimate_cost_usd(
                 input_tokens,
                 output_tokens,
@@ -202,18 +214,26 @@ async def _run_scenario(
             raise
 
 
-async def _call_claude(question: str) -> tuple[str, int, int]:
-    """Call the Anthropic API and return (answer_text, input_tokens, output_tokens)."""
-    message = await anthropic_client.messages.create(
-        model=settings.anthropic_model,
-        max_tokens=settings.max_tokens,
-        messages=[{"role": "user", "content": question}],
+async def _call_gemini(question: str) -> tuple[str, int, int]:
+    """Call Gemini on Vertex AI; return (answer_text, input_tokens, output_tokens)."""
+    response = await genai_client.aio.models.generate_content(
+        model=settings.gemini_model,
+        contents=question,
+        config=types.GenerateContentConfig(max_output_tokens=settings.max_tokens),
     )
-    # Claude returns content as a list of blocks; concatenate the text blocks.
-    answer = "".join(
-        block.text for block in message.content if block.type == "text"
-    )
-    return answer, message.usage.input_tokens, message.usage.output_tokens
+
+    # A response's content is a list of parts; concatenate the text parts.
+    # Read them directly (rather than the `.text` accessor) so a blocked or
+    # empty response degrades to "" instead of raising.
+    answer = ""
+    if response.candidates and response.candidates[0].content:
+        parts = response.candidates[0].content.parts or []
+        answer = "".join(p.text for p in parts if getattr(p, "text", None))
+
+    usage = response.usage_metadata
+    input_tokens = (usage.prompt_token_count or 0) if usage else 0
+    output_tokens = (usage.candidates_token_count or 0) if usage else 0
+    return answer, input_tokens, output_tokens
 
 
 def _elapsed_ms(started: float) -> float:
