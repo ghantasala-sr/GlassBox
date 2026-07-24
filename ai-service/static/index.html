@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Glassbox — observable AI console</title>
+<style>
+  :root {
+    --bg0:#0a0e1c; --bg1:#0f1630; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.03);
+    --border:rgba(255,255,255,.11); --text:#e8ecf6; --muted:#98a2b8;
+    --cyan:#22d3ee; --violet:#a78bfa; --ok:#34d399; --warn:#fbbf24; --err:#fb7185;
+    --radius:16px;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    color:var(--text); background:var(--bg0); line-height:1.5;
+    background-image:
+      radial-gradient(60rem 60rem at 80% -10%, rgba(167,139,250,.18), transparent 60%),
+      radial-gradient(50rem 50rem at -10% 20%, rgba(34,211,238,.15), transparent 55%),
+      linear-gradient(180deg,var(--bg0),var(--bg1));
+    background-attachment:fixed;
+  }
+  .wrap { max-width:1040px; margin:0 auto; padding:32px 20px 64px; }
+  a { color:var(--cyan); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+
+  header { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
+  .logo {
+    width:40px; height:40px; border-radius:12px; flex:none;
+    background:linear-gradient(135deg,var(--cyan),var(--violet));
+    box-shadow:0 6px 24px rgba(34,211,238,.35);
+    position:relative;
+  }
+  .logo::after { content:""; position:absolute; inset:9px; border-radius:5px;
+    background:rgba(10,14,28,.55); backdrop-filter:blur(2px); }
+  h1 { font-size:26px; margin:0; letter-spacing:-.02em;
+    background:linear-gradient(90deg,#fff,var(--cyan) 60%,var(--violet));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .sub { color:var(--muted); font-size:14px; margin:2px 0 0; }
+  .links { margin-left:auto; display:flex; gap:16px; font-size:13px; }
+
+  .glass { background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 12px 40px rgba(0,0,0,.35); }
+  .console { padding:22px; margin-top:22px; }
+
+  label.lbl { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 8px; }
+  textarea {
+    width:100%; min-height:78px; resize:vertical; padding:14px 16px; font:inherit; color:var(--text);
+    background:var(--card2); border:1px solid var(--border); border-radius:12px; outline:none;
+  }
+  textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,211,238,.15); }
+
+  .row { display:flex; gap:22px; flex-wrap:wrap; margin-top:18px; }
+  .row > div { flex:1; min-width:220px; }
+  .seg { display:flex; gap:8px; flex-wrap:wrap; }
+  .pill {
+    flex:1; min-width:64px; text-align:center; padding:9px 10px; border-radius:11px; cursor:pointer;
+    background:var(--card2); border:1px solid var(--border); color:var(--muted); font-size:13.5px;
+    transition:.15s; user-select:none;
+  }
+  .pill:hover { color:var(--text); }
+  .pill.on { color:#06121a; font-weight:600; border-color:transparent;
+    background:linear-gradient(135deg,var(--cyan),var(--violet)); box-shadow:0 6px 20px rgba(34,211,238,.3); }
+  .pill.on.warn { background:linear-gradient(135deg,#fbbf24,#f59e0b); }
+  .pill.on.err  { background:linear-gradient(135deg,#fb7185,#e11d48); color:#fff; }
+
+  .go { margin-top:20px; width:100%; padding:14px; border:none; border-radius:12px; cursor:pointer;
+    font:inherit; font-weight:600; font-size:15px; color:#06121a;
+    background:linear-gradient(135deg,var(--cyan),var(--violet)); box-shadow:0 10px 30px rgba(34,211,238,.28);
+    transition:.15s; }
+  .go:hover { filter:brightness(1.06); transform:translateY(-1px); }
+  .go:disabled { opacity:.6; cursor:progress; transform:none; }
+
+  .cfg { display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; font-size:12px; }
+  .cfg label { color:var(--muted); display:flex; flex-direction:column; gap:4px; flex:1; min-width:220px; }
+  .cfg input { background:var(--card2); border:1px solid var(--border); border-radius:9px;
+    color:var(--text); padding:8px 10px; font:inherit; font-size:12.5px; }
+
+  #out { margin-top:22px; display:flex; gap:18px; flex-wrap:wrap; }
+  .result { flex:1; min-width:300px; padding:20px; }
+  .result h3 { margin:0 0 4px; font-size:13px; text-transform:uppercase; letter-spacing:.09em; display:flex; align-items:center; gap:8px; }
+  .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .dot.local { background:var(--cyan); } .dot.production { background:var(--violet); }
+  .badge { margin-left:auto; font-size:11px; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:.05em; }
+  .badge.ok { background:rgba(52,211,153,.16); color:var(--ok); }
+  .badge.error { background:rgba(251,113,133,.16); color:var(--err); }
+
+  .kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:14px 0; }
+  .kpi { background:var(--card2); border:1px solid var(--border); border-radius:11px; padding:11px 13px; }
+  .kpi .v { font-size:20px; font-weight:600; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .kpi .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .answer { background:var(--card2); border:1px solid var(--border); border-radius:11px; padding:13px 15px;
+    font-size:14.5px; white-space:pre-wrap; max-height:240px; overflow:auto; }
+  .answer.err { border-color:rgba(251,113,133,.4); color:#ffd9df; }
+  .trace { margin-top:10px; font-size:11.5px; color:var(--muted); font-family:ui-monospace,Menlo,monospace; word-break:break-all; }
+
+  .delta { width:100%; padding:16px 20px; margin-top:2px; }
+  .delta .headline { font-size:15px; font-weight:600; margin-bottom:12px; }
+  .bar { height:12px; border-radius:8px; background:var(--card2); overflow:hidden; margin:6px 0 2px; }
+  .bar > span { display:block; height:100%; border-radius:8px; }
+  .barrow { font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between; margin-top:8px; }
+  .muted { color:var(--muted); }
+  .spinner { width:16px; height:16px; border:2px solid rgba(255,255,255,.25); border-top-color:#fff;
+    border-radius:50%; display:inline-block; animation:spin .7s linear infinite; vertical-align:-3px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  footer { margin-top:34px; color:var(--muted); font-size:12.5px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"></div>
+    <div>
+      <h1>Glassbox</h1>
+      <p class="sub">Ask an AI. Watch every request explain itself — latency, tokens, cost — local vs production.</p>
+    </div>
+    <nav class="links">
+      <a href="#" id="signozLink" target="_blank" rel="noopener">SigNoz&nbsp;↗</a>
+      <a href="https://github.com/ghantasala-sr/GlassBox" target="_blank" rel="noopener">GitHub&nbsp;↗</a>
+    </nav>
+  </header>
+
+  <section class="glass console">
+    <label class="lbl" for="q">Your question</label>
+    <textarea id="q" placeholder="e.g. What is distributed tracing?">What is observability, in one sentence?</textarea>
+
+    <div class="row">
+      <div>
+        <label class="lbl">Scenario</label>
+        <div class="seg" id="scenarios">
+          <div class="pill on" data-v="normal">Normal</div>
+          <div class="pill" data-v="slow">Slow</div>
+          <div class="pill" data-v="fail">Fail</div>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Target environment</label>
+        <div class="seg" id="targets">
+          <div class="pill on" data-v="local">Local</div>
+          <div class="pill" data-v="production">Production</div>
+          <div class="pill" data-v="both">Compare both</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="go" id="go">Ask Glassbox</button>
+
+    <div class="cfg">
+      <label>Local endpoint
+        <input id="localUrl" spellcheck="false" />
+      </label>
+      <label>Production endpoint
+        <input id="prodUrl" spellcheck="false" />
+      </label>
+    </div>
+  </section>
+
+  <div id="out"></div>
+
+  <footer>
+    Same code, two realities. Every request here emits a trace, metrics, and a log to the same SigNoz —
+    filter by <code>deployment.environment</code> to compare.
+  </footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const DEFAULTS = { local:"http://localhost:8099", prod:"http://34.41.228.132:8000", signoz:"http://localhost:8080" };
+
+// Config with localStorage persistence.
+const cfg = {
+  local: localStorage.getItem("gb_local") || DEFAULTS.local,
+  prod:  localStorage.getItem("gb_prod")  || DEFAULTS.prod,
+};
+$("#localUrl").value = cfg.local;
+$("#prodUrl").value  = cfg.prod;
+$("#signozLink").href = DEFAULTS.signoz;
+$("#localUrl").addEventListener("change", e => localStorage.setItem("gb_local", cfg.local = e.target.value.trim()));
+$("#prodUrl").addEventListener("change",  e => localStorage.setItem("gb_prod",  cfg.prod  = e.target.value.trim()));
+
+// Segmented controls.
+function seg(id) {
+  const box = $(id);
+  box.addEventListener("click", e => {
+    const p = e.target.closest(".pill"); if (!p) return;
+    [...box.children].forEach(c => c.classList.remove("on","warn","err"));
+    p.classList.add("on");
+    if (id === "#scenarios") { if (p.dataset.v==="slow") p.classList.add("warn"); if (p.dataset.v==="fail") p.classList.add("err"); }
+  });
+}
+seg("#scenarios"); seg("#targets");
+const pick = id => $(id + " .on").dataset.v;
+
+function urlFor(env) { return env === "local" ? cfg.local : cfg.prod; }
+const fmtCost = c => "$" + (c < 0.01 ? c.toExponential(2) : c.toFixed(4));
+const fmtMs = ms => ms >= 1000 ? (ms/1000).toFixed(2)+" s" : Math.round(ms)+" ms";
+
+async function callOne(env, question, scenario) {
+  const started = performance.now();
+  try {
+    const r = await fetch(urlFor(env) + "/ask", {
+      method:"POST", headers:{"content-type":"application/json"},
+      body: JSON.stringify({ question, scenario, session_id: "ui-" + Math.random().toString(36).slice(2,8) }),
+    });
+    const clientMs = performance.now() - started;
+    if (!r.ok) {
+      let detail = "HTTP " + r.status;
+      try { detail = (await r.json()).detail || detail; } catch {}
+      return { env, ok:false, status:"error", error:detail, clientMs };
+    }
+    const d = await r.json();
+    return { env, ok:true, status:"ok", ...d, clientMs };
+  } catch (err) {
+    return { env, ok:false, status:"error", error:"Could not reach "+urlFor(env)+" ("+err.message+"). Check the endpoint / CORS.", clientMs:performance.now()-started };
+  }
+}
+
+function resultCard(res) {
+  const cls = res.ok ? "ok" : "error";
+  const answerHtml = res.ok
+    ? `<div class="answer">${escapeHtml(res.answer||"(empty answer)")}</div>`
+    : `<div class="answer err">${escapeHtml(res.error)}</div>`;
+  const cost = res.ok ? fmtCost(res.estimated_cost_usd) : "—";
+  const lat  = res.ok ? fmtMs(res.latency_ms) : fmtMs(res.clientMs);
+  const inTok = res.ok ? res.input_tokens : "—";
+  const outTok = res.ok ? res.output_tokens : "—";
+  const trace = res.trace_id ? `<div class="trace">trace_id ${res.trace_id}</div>` : "";
+  return `<div class="glass result">
+    <h3><span class="dot ${res.env}"></span>${res.env}<span class="badge ${cls}">${res.status}</span></h3>
+    ${answerHtml}
+    <div class="kpis">
+      <div class="kpi"><div class="v">${lat}</div><div class="k">latency</div></div>
+      <div class="kpi"><div class="v">${cost}</div><div class="k">est. cost</div></div>
+      <div class="kpi"><div class="v">${inTok}</div><div class="k">input tokens</div></div>
+      <div class="kpi"><div class="v">${outTok}</div><div class="k">output tokens</div></div>
+    </div>${trace}
+  </div>`;
+}
+
+function deltaCard(a, b) { // a=local, b=production
+  if (!a.ok || !b.ok) return "";
+  const la = a.latency_ms, lp = b.latency_ms, max = Math.max(la, lp, 1);
+  const ratio = (lp/la);
+  const faster = lp >= la ? "slower" : "faster";
+  return `<div class="glass delta">
+    <div class="headline">Production was ${fmtMs(Math.abs(lp-la))} ${faster} than local
+      <span class="muted">(${ratio.toFixed(2)}× the latency — same code, real network + cold starts)</span></div>
+    <div class="bar"><span style="width:${(la/max*100).toFixed(1)}%;background:var(--cyan)"></span></div>
+    <div class="barrow"><span>local</span><span>${fmtMs(la)}</span></div>
+    <div class="bar"><span style="width:${(lp/max*100).toFixed(1)}%;background:var(--violet)"></span></div>
+    <div class="barrow"><span>production</span><span>${fmtMs(lp)}</span></div>
+  </div>`;
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+$("#go").addEventListener("click", async () => {
+  const q = $("#q").value.trim(); if (!q) { $("#q").focus(); return; }
+  const scenario = pick("#scenarios"), target = pick("#targets");
+  const btn = $("#go"); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Asking…';
+  $("#out").innerHTML = "";
+  try {
+    if (target === "both") {
+      const [a, b] = await Promise.all([callOne("local", q, scenario), callOne("production", q, scenario)]);
+      $("#out").innerHTML = deltaCard(a, b) + resultCard(a) + resultCard(b);
+    } else {
+      $("#out").innerHTML = resultCard(await callOne(target, q, scenario));
+    }
+  } finally { btn.disabled = false; btn.textContent = "Ask Glassbox"; }
+});
+</script>
+</body>
+</html>

@@ -105,7 +105,8 @@ Code map:
 
 | Path | Role |
 | ---- | ---- |
-| [`ai-service/main.py`](ai-service/main.py) | FastAPI app; `/ask` + `/health`; the instrumented request flow |
+| [`ai-service/main.py`](ai-service/main.py) | FastAPI app; `/ask` + `/health` + `/` (UI); the instrumented request flow |
+| [`ai-service/static/index.html`](ai-service/static/index.html) | Browser console served at `/` — ask questions, Local-vs-Production compare |
 | [`ai-service/telemetry.py`](ai-service/telemetry.py) | OTel providers + OTLP exporters for traces/metrics/logs |
 | [`ai-service/metrics.py`](ai-service/metrics.py) | Every custom metric instrument, in one place |
 | [`ai-service/logging_setup.py`](ai-service/logging_setup.py) | Structured JSON logs with trace-context injection |
@@ -140,6 +141,10 @@ curl localhost:8000/health          # {"status":"ok","service":"ai-service"}
 ```
 
 Open the SigNoz UI at `http://localhost:3301` → **Services → `ai-service`**.
+
+The app also serves a **browser console** at `/` — open `http://localhost:8000/`
+(or your mapped port / the production VM's IP) to ask questions, switch scenarios,
+and run a live **Local vs Production** comparison of the exact same code.
 
 ### In production (GCP)
 

@@ -18,8 +18,11 @@ import asyncio
 import logging
 import time
 import uuid
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from google import genai
 from google.genai import types
 from opentelemetry import trace
@@ -65,6 +68,22 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# The demo UI (served at "/") runs in the browser and calls BOTH the local and
+# production backends to compare them, so allow cross-origin requests. Wide-open
+# is fine for a demo; scope allow_origins in a real deployment.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# The single-page console, loaded once at startup and served at "/".
+_UI_PATH = Path(__file__).parent / "static" / "index.html"
+_UI_HTML = (
+    _UI_PATH.read_text(encoding="utf-8") if _UI_PATH.exists() else "<h1>Glassbox</h1>"
+)
+
 # Auto-instrument FastAPI so every HTTP request gets a top-level server span.
 # This is the one piece of auto-instrumentation we use — it is pure
 # boilerplate, and the manual `gemini_api_call` child span (below) carries all
@@ -72,6 +91,12 @@ app = FastAPI(
 FastAPIInstrumentor.instrument_app(
     app, tracer_provider=trace.get_tracer_provider()
 )
+
+
+@app.get("/", response_class=HTMLResponse)
+async def ui() -> HTMLResponse:
+    """Serve the Glassbox demo console (single-page UI)."""
+    return HTMLResponse(_UI_HTML)
 
 
 @app.get("/health")
