@@ -42,6 +42,9 @@ class Settings:
     # Gemini model ID (e.g. "gemini-2.5-flash").
     gemini_model: str
     max_tokens: int
+    # Gemini "thinking" budget in tokens. 0 disables thinking for lower latency
+    # (recommended for a snappy Q&A demo); a positive value enables it.
+    gemini_thinking_budget: int
 
     # --- Cost estimation (USD per 1K tokens) ---
     # These are ESTIMATES. Real pricing changes over time and Gemini-on-Vertex
@@ -74,6 +77,7 @@ class Settings:
             gemini_location=os.getenv("GEMINI_LOCATION", "us-central1"),
             gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
             max_tokens=int(os.getenv("GEMINI_MAX_TOKENS", "1024")),
+            gemini_thinking_budget=int(os.getenv("GEMINI_THINKING_BUDGET", "0")),
             input_cost_per_1k=_get_float("INPUT_COST_PER_1K", 0.0003),
             output_cost_per_1k=_get_float("OUTPUT_COST_PER_1K", 0.0025),
             slo_latency_ms=_get_float("SLO_LATENCY_MS", 2000.0),

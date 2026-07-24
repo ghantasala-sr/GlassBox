@@ -111,6 +111,16 @@ docker compose up -d --build
 `.env` is git-ignored and never leaves the VM. There is **no API key** — Vertex
 auth is the VM's service account (ADC) — so `.env` holds only non-secret config.
 
+> **One-shot:** [`scripts/deploy_gcp.sh`](../scripts/deploy_gcp.sh) automates the
+> whole thing — VM, firewall, IAM (`roles/aiplatform.user`), Docker, and the
+> `DEPLOY_ENV=production` container — in a single command.
+>
+> **Topology for the local-vs-production comparison:** both environments must
+> report to **one** SigNoz. Point the VM's `OTEL_EXPORTER_OTLP_ENDPOINT` at a
+> collector it can reach (SigNoz on the VM, or a publicly reachable SigNoz), and
+> point your **local** app at that same collector with `DEPLOY_ENV=local`. Don't
+> point the VM at a laptop's `localhost` — it can't reach it.
+
 ---
 
 ## 7. Verify the service is live

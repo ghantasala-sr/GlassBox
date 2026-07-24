@@ -220,7 +220,14 @@ async def _call_gemini(question: str) -> tuple[str, int, int]:
     response = await genai_client.aio.models.generate_content(
         model=settings.gemini_model,
         contents=question,
-        config=types.GenerateContentConfig(max_output_tokens=settings.max_tokens),
+        config=types.GenerateContentConfig(
+            max_output_tokens=settings.max_tokens,
+            # thinking_budget=0 disables Gemini's thinking for lower latency;
+            # configurable via GEMINI_THINKING_BUDGET.
+            thinking_config=types.ThinkingConfig(
+                thinking_budget=settings.gemini_thinking_budget
+            ),
+        ),
     )
 
     # A response's content is a list of parts; concatenate the text parts.
