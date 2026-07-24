@@ -1,0 +1,42 @@
+# Glassbox — service composition.
+#
+# This file runs the Glassbox AI service and connects it to a self-hosted
+# SigNoz instance installed via Foundry (see docs/signoz-setup.md). SigNoz
+# brings its own multi-container stack (ClickHouse, query-service, OTel
+# collector, frontend), so we do NOT re-declare it here — that would duplicate
+# and diverge from the Foundry-managed install. Instead, the app joins SigNoz's
+# Docker network and ships telemetry to its OTLP collector by service name.
+#
+# Result: one command (`docker compose up`) starts the app already wired to
+# the SigNoz OTLP receiver.
+
+services:
+  ai-service:
+    build:
+      context: .
+      dockerfile: ai-service/Dockerfile
+    image: glassbox-ai-service:latest
+    container_name: glassbox-ai-service
+    restart: unless-stopped
+    # All secrets and config come from .env (never committed). See .env.example.
+    env_file:
+      - .env
+    ports:
+      # Expose the API so /health and /ask are reachable.
+      - "8000:8000"
+    networks:
+      - signoz-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  # The network created by the Foundry-managed SigNoz install. Marked external
+  # so this compose file attaches to it rather than creating a competing one.
+  # docs/signoz-setup.md explains how to confirm the exact network name
+  # (`docker network ls`) and set it here if it differs.
+  signoz-net:
+    external: true
+    name: signoz-net

@@ -1,0 +1,21 @@
+# Secrets — never commit real API keys or environment config.
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local SigNoz / Foundry data volumes (if mounted locally)
+signoz-data/

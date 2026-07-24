@@ -1,0 +1,44 @@
+# Foundry manifest for Glassbox's observability backend.
+#
+# This declares the self-hosted SigNoz stack (and its MCP server) that Glassbox
+# ships telemetry to. Committing it — together with the generated
+# casting.yaml.lock — lets a judge reproduce the exact same backend with:
+#
+#     foundry install
+#
+# Per hackathon rules, SigNoz here is SELF-HOSTED (not SigNoz Cloud).
+#
+# Note: field names follow Foundry's manifest conventions. Run `foundry install`
+# on your VM to resolve and pin exact versions into casting.yaml.lock.
+
+apiVersion: foundry/v1
+kind: Casting
+metadata:
+  name: glassbox-observability
+  description: Self-hosted SigNoz + MCP server for the Glassbox AI service.
+
+bundles:
+  # The full self-hosted SigNoz stack: OTLP collector, query-service,
+  # ClickHouse, frontend, and alertmanager.
+  - name: signoz
+    channel: stable
+    values:
+      # Publish the UI so the dashboards/alerts are reachable for the demo.
+      frontend:
+        port: 3301
+      # OTLP receiver the app exports to over the shared Docker network.
+      otelCollector:
+        grpcPort: 4317
+        httpPort: 4318
+
+  # SigNoz MCP server (stretch goal) — natural-language querying of telemetry.
+  # See docs/mcp/README.md. Safe to remove if you are not using MCP.
+  - name: signoz-mcp
+    channel: stable
+    dependsOn:
+      - signoz
+
+network:
+  # All bundles share this network; the app's docker-compose.yml joins it as
+  # an external network so the app can reach signoz-otel-collector by name.
+  name: signoz-net

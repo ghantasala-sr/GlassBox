@@ -1,0 +1,22 @@
+# Glassbox service dependencies (pinned for reproducibility).
+
+# --- Web framework ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# --- Anthropic API client ---
+anthropic==0.42.0
+
+# --- Configuration ---
+pydantic==2.10.4
+python-dotenv==1.0.1
+
+# --- OpenTelemetry: API + SDK ---
+opentelemetry-api==1.29.0
+opentelemetry-sdk==1.29.0
+
+# --- OpenTelemetry: OTLP/gRPC exporters (traces, metrics, logs) ---
+opentelemetry-exporter-otlp-proto-grpc==1.29.0
+
+# --- OpenTelemetry: FastAPI auto-instrumentation ---
+opentelemetry-instrumentation-fastapi==0.50b0

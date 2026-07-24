@@ -1,0 +1,729 @@
+{
+  "title": "Glassbox \u2014 AI Service Observability",
+  "description": "One-screen story for the Glassbox AI Q&A service: traffic, latency, errors, token cost, cost-per-session, SLO burn, and a cross-signal log entry point. Signals: traces, metrics, and logs via OpenTelemetry.",
+  "tags": [
+    "glassbox",
+    "ai",
+    "opentelemetry",
+    "hackathon"
+  ],
+  "layout": [
+    {
+      "i": "b2b7d27b-5cfa-443f-a569-c090c32377bf",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "i": "b160240b-948e-4675-8aa5-ee54b58c7635",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "i": "4c00fa6b-8f5c-42d5-a976-48ee3b1a1e57",
+      "x": 0,
+      "y": 3,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "i": "75a4d7f1-105c-4619-a417-8be54cdcf8d5",
+      "x": 6,
+      "y": 3,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "i": "a32ce60a-c156-444f-af36-25c620960721",
+      "x": 0,
+      "y": 6,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "i": "16804473-b94b-46ff-8793-2acd9c15f0be",
+      "x": 6,
+      "y": 6,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "i": "36f82da5-25ff-4651-89d3-bfd1015094aa",
+      "x": 0,
+      "y": 9,
+      "w": 6,
+      "h": 3
+    },
+    {
+      "i": "75b7815e-cc06-40ea-9338-cfc43a9af623",
+      "x": 6,
+      "y": 9,
+      "w": 6,
+      "h": 3
+    }
+  ],
+  "widgets": [
+    {
+      "id": "b2b7d27b-5cfa-443f-a569-c090c32377bf",
+      "title": "Request rate (req/s) by scenario",
+      "description": "Throughput of /ask over time, split by scenario. Baseline for 'is traffic normal?' and the denominator you feel for error/SLO panels.",
+      "panelTypes": "graph",
+      "yAxisUnit": "reqps",
+      "fillSpans": false,
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "softMax": null,
+      "softMin": null,
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "queryName": "A",
+              "aggregateAttribute": {
+                "key": "ai_requests_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [
+                {
+                  "key": "scenario",
+                  "dataType": "string",
+                  "type": "tag",
+                  "isColumn": false,
+                  "isJSON": false
+                }
+              ],
+              "expression": "A",
+              "disabled": false,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "{{scenario}}",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": []
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "008e9ab7-bf07-4006-aa22-305cdec3a3c4"
+      }
+    },
+    {
+      "id": "b160240b-948e-4675-8aa5-ee54b58c7635",
+      "title": "Latency p50 / p95 / p99 (ms) by scenario",
+      "description": "Tail latency from the ai_request_latency_ms histogram. The 'slow' scenario should stand out clearly at p95/p99.",
+      "panelTypes": "graph",
+      "yAxisUnit": "ms",
+      "fillSpans": false,
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "softMax": null,
+      "softMin": null,
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "queryName": "A",
+              "aggregateAttribute": {
+                "key": "ai_request_latency_ms",
+                "dataType": "float64",
+                "type": "Histogram",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "p50",
+              "timeAggregation": "",
+              "spaceAggregation": "p50",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [
+                {
+                  "key": "scenario",
+                  "dataType": "string",
+                  "type": "tag",
+                  "isColumn": false,
+                  "isJSON": false
+                }
+              ],
+              "expression": "A",
+              "disabled": false,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "p50 {{scenario}}",
+              "reduceTo": "sum"
+            },
+            {
+              "dataSource": "metrics",
+              "queryName": "B",
+              "aggregateAttribute": {
+                "key": "ai_request_latency_ms",
+                "dataType": "float64",
+                "type": "Histogram",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "p95",
+              "timeAggregation": "",
+              "spaceAggregation": "p95",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [
+                {
+                  "key": "scenario",
+                  "dataType": "string",
+                  "type": "tag",
+                  "isColumn": false,
+                  "isJSON": false
+                }
+              ],
+              "expression": "B",
+              "disabled": false,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "p95 {{scenario}}",
+              "reduceTo": "sum"
+            },
+            {
+              "dataSource": "metrics",
+              "queryName": "C",
+              "aggregateAttribute": {
+                "key": "ai_request_latency_ms",
+                "dataType": "float64",
+                "type": "Histogram",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "p99",
+              "timeAggregation": "",
+              "spaceAggregation": "p99",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [
+                {
+                  "key": "scenario",
+                  "dataType": "string",
+                  "type": "tag",
+                  "isColumn": false,
+                  "isJSON": false
+                }
+              ],
+              "expression": "C",
+              "disabled": false,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "p99 {{scenario}}",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": []
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "5c0e95d0-cfc6-4e4b-aa81-cbad37a9a50c"
+      }
+    },
+    {
+      "id": "4c00fa6b-8f5c-42d5-a976-48ee3b1a1e57",
+      "title": "Error rate (%)",
+      "description": "Share of requests that failed, as a formula over two counters. Reads as a percentage so a threshold ('>5%') is meaningful regardless of traffic volume.",
+      "panelTypes": "graph",
+      "yAxisUnit": "percent",
+      "fillSpans": false,
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "softMax": null,
+      "softMin": null,
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "queryName": "A",
+              "aggregateAttribute": {
+                "key": "ai_request_errors_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [],
+              "expression": "A",
+              "disabled": true,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "errors",
+              "reduceTo": "sum"
+            },
+            {
+              "dataSource": "metrics",
+              "queryName": "B",
+              "aggregateAttribute": {
+                "key": "ai_requests_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [],
+              "expression": "B",
+              "disabled": true,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "total",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": [
+            {
+              "queryName": "F1",
+              "expression": "A/B*100",
+              "legend": "error rate %",
+              "disabled": false
+            }
+          ]
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "60ee61e6-b704-455a-9a51-68c68d01f81d"
+      }
+    },
+    {
+      "id": "75a4d7f1-105c-4619-a417-8be54cdcf8d5",
+      "title": "Token usage (tokens/s): input vs output",
+      "description": "Input vs output token throughput. Output tokens cost 5x input, so this shows what is actually driving spend.",
+      "panelTypes": "graph",
+      "yAxisUnit": "short",
+      "fillSpans": false,
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "softMax": null,
+      "softMin": null,
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "queryName": "A",
+              "aggregateAttribute": {
+                "key": "ai_input_tokens_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [],
+              "expression": "A",
+              "disabled": false,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "input tokens",
+              "reduceTo": "sum"
+            },
+            {
+              "dataSource": "metrics",
+              "queryName": "B",
+              "aggregateAttribute": {
+                "key": "ai_output_tokens_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [],
+              "expression": "B",
+              "disabled": false,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "output tokens",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": []
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "720e072a-9c9d-4dd8-bd45-dddae22d2041"
+      }
+    },
+    {
+      "id": "a32ce60a-c156-444f-af36-25c620960721",
+      "title": "Estimated spend (cumulative USD)",
+      "description": "Running total of estimated cost. The line only goes up; its slope is your burn rate. Answers 'how much has this app cost so far?'",
+      "panelTypes": "graph",
+      "yAxisUnit": "none",
+      "fillSpans": false,
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "softMax": null,
+      "softMin": null,
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "queryName": "A",
+              "aggregateAttribute": {
+                "key": "ai_estimated_cost_usd_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "increase",
+              "timeAggregation": "increase",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [],
+              "expression": "A",
+              "disabled": false,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "estimated USD",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": []
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "6b9075ac-8d66-460d-9c10-7c5deefbaea7"
+      }
+    },
+    {
+      "id": "16804473-b94b-46ff-8793-2acd9c15f0be",
+      "title": "Top sessions by estimated cost (USD)",
+      "description": "Cost attributed per session_id, ranked. Turns 'the app is expensive' into 'THIS session/user is expensive' \u2014 the actionable version.",
+      "panelTypes": "table",
+      "yAxisUnit": "none",
+      "fillSpans": false,
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "softMax": null,
+      "softMin": null,
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "queryName": "A",
+              "aggregateAttribute": {
+                "key": "ai_cost_per_session_usd",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "increase",
+              "timeAggregation": "increase",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [
+                {
+                  "key": "session_id",
+                  "dataType": "string",
+                  "type": "tag",
+                  "isColumn": false,
+                  "isJSON": false
+                }
+              ],
+              "expression": "A",
+              "disabled": false,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "{{session_id}}",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": []
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "25d201b2-13ae-4345-a42d-c3c0dd39faba"
+      }
+    },
+    {
+      "id": "36f82da5-25ff-4651-89d3-bfd1015094aa",
+      "title": "% requests under 2000ms SLO",
+      "description": "SLO attainment = requests_under_slo / requests_total * 100. Watch it stay above the target line (e.g. 99%); a dip means the error budget is burning.",
+      "panelTypes": "graph",
+      "yAxisUnit": "percent",
+      "fillSpans": false,
+      "isStacked": false,
+      "nullZeroValues": "zero",
+      "opacity": "1",
+      "timePreferance": "GLOBAL_TIME",
+      "softMax": null,
+      "softMin": null,
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "metrics",
+              "queryName": "A",
+              "aggregateAttribute": {
+                "key": "ai_requests_under_slo_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [],
+              "expression": "A",
+              "disabled": true,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "under slo",
+              "reduceTo": "sum"
+            },
+            {
+              "dataSource": "metrics",
+              "queryName": "B",
+              "aggregateAttribute": {
+                "key": "ai_requests_total",
+                "dataType": "float64",
+                "type": "Sum",
+                "isColumn": true,
+                "isJSON": false
+              },
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
+              "spaceAggregation": "sum",
+              "temporality": "Cumulative",
+              "functions": [],
+              "filters": {
+                "op": "AND",
+                "items": []
+              },
+              "groupBy": [],
+              "expression": "B",
+              "disabled": true,
+              "stepInterval": 60,
+              "having": [],
+              "limit": null,
+              "orderBy": [],
+              "legend": "total",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": [
+            {
+              "queryName": "F1",
+              "expression": "A/B*100",
+              "legend": "% under SLO",
+              "disabled": false
+            }
+          ]
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "1e6b65f9-76c0-4351-a361-1358b895c00e"
+      }
+    },
+    {
+      "id": "75b7815e-cc06-40ea-9338-cfc43a9af623",
+      "title": "Recent error logs (cross-signal entry point)",
+      "description": "The structured error logs. Each row carries trace_id + session_id: click a trace_id to jump to the exact trace, then find its spike in the metric panels above. This is the trace<->log<->metric loop.",
+      "panelTypes": "list",
+      "yAxisUnit": "",
+      "selectedLogFields": [
+        {
+          "dataType": "string",
+          "type": "",
+          "name": "body"
+        },
+        {
+          "dataType": "string",
+          "type": "tag",
+          "name": "trace_id"
+        },
+        {
+          "dataType": "string",
+          "type": "tag",
+          "name": "session_id"
+        },
+        {
+          "dataType": "string",
+          "type": "tag",
+          "name": "scenario"
+        },
+        {
+          "dataType": "string",
+          "type": "tag",
+          "name": "status"
+        }
+      ],
+      "query": {
+        "queryType": "builder",
+        "builder": {
+          "queryData": [
+            {
+              "dataSource": "logs",
+              "queryName": "A",
+              "aggregateOperator": "noop",
+              "aggregateAttribute": {},
+              "filters": {
+                "op": "AND",
+                "items": [
+                  {
+                    "key": {
+                      "key": "status",
+                      "dataType": "string",
+                      "type": "tag",
+                      "isColumn": false
+                    },
+                    "op": "=",
+                    "value": "error"
+                  }
+                ]
+              },
+              "groupBy": [],
+              "expression": "A",
+              "disabled": false,
+              "having": [],
+              "limit": null,
+              "stepInterval": 60,
+              "orderBy": [
+                {
+                  "columnName": "timestamp",
+                  "order": "desc"
+                }
+              ],
+              "legend": "",
+              "reduceTo": "sum"
+            }
+          ],
+          "queryFormulas": []
+        },
+        "promql": [],
+        "clickhouse_sql": [],
+        "id": "c84a4be4-434b-4b06-87f0-dbe297be6a2b"
+      }
+    }
+  ],
+  "variables": {},
+  "version": "v4"
+}
