@@ -9,77 +9,77 @@
   ],
   "layout": [
     {
-      "i": "5f281667-790a-4c71-88a7-b2c5a57a2853",
+      "i": "841da0aa-8765-44d3-bee9-3b8f46de4c7b",
       "x": 0,
       "y": 0,
       "w": 6,
       "h": 3
     },
     {
-      "i": "77fb65cf-1494-427e-a675-b40ff3e956da",
+      "i": "ecde7f3e-116d-4191-a940-695791f6a42f",
       "x": 6,
       "y": 0,
       "w": 6,
       "h": 3
     },
     {
-      "i": "1b1abf5b-cb4b-4e6d-a12b-eb4435cd101a",
+      "i": "ba49583c-410b-46b5-85ec-061156ee685d",
       "x": 0,
       "y": 3,
       "w": 6,
       "h": 3
     },
     {
-      "i": "7475d310-bec8-43dc-9720-f6c3239f4db7",
+      "i": "798f25d2-ae13-41cb-8e27-ed8ddf3c821b",
       "x": 6,
       "y": 3,
       "w": 6,
       "h": 3
     },
     {
-      "i": "30cb6472-dcf8-4c23-a36f-24aa6e023c8e",
+      "i": "0578bb57-3723-4f61-b1cf-16aef0f0de50",
       "x": 0,
       "y": 6,
       "w": 6,
       "h": 3
     },
     {
-      "i": "69bc6ea1-e2e6-46c3-9ac2-80fd6e9e074c",
+      "i": "15b52d39-bc8c-488e-9a64-dd044969269a",
       "x": 6,
       "y": 6,
       "w": 6,
       "h": 3
     },
     {
-      "i": "3bd08173-34cd-4d33-91a0-13e3185f4105",
+      "i": "550a2212-db7c-476b-94d6-cede4db7a958",
       "x": 0,
       "y": 9,
       "w": 6,
       "h": 3
     },
     {
-      "i": "d41da01a-61b4-46d4-abf0-a1efe48a0424",
+      "i": "248d3fa4-699f-467d-82e8-bf2b9cfb01bf",
       "x": 6,
       "y": 9,
       "w": 6,
       "h": 3
     },
     {
-      "i": "f5167fbf-6ebb-4b94-914a-0c69d2a35645",
+      "i": "5a82dc22-6a78-40ff-a262-0fb57f39258b",
       "x": 0,
       "y": 12,
       "w": 6,
       "h": 3
     },
     {
-      "i": "c91a5932-a0f3-4404-b7fe-cb01f4247e6f",
+      "i": "9a184d66-7402-4c89-8373-f907589e0408",
       "x": 6,
       "y": 12,
       "w": 6,
       "h": 3
     },
     {
-      "i": "115357c4-ebcd-45a8-bdfa-8f579b3035eb",
+      "i": "764f0a66-94cf-4778-9f28-7d3c6619f318",
       "x": 0,
       "y": 15,
       "w": 6,
@@ -88,7 +88,7 @@
   ],
   "widgets": [
     {
-      "id": "5f281667-790a-4c71-88a7-b2c5a57a2853",
+      "id": "841da0aa-8765-44d3-bee9-3b8f46de4c7b",
       "title": "Request rate (req/s) by scenario",
       "description": "Throughput of /ask over time, split by scenario. Baseline for 'is traffic normal?' and the denominator you feel for error/SLO panels.",
       "panelTypes": "graph",
@@ -146,11 +146,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "50811b47-9a3f-4b92-93fd-05ebb59b8ad3"
+        "id": "12f39b1e-0e37-4ed2-9d57-be180d764c8f"
       }
     },
     {
-      "id": "77fb65cf-1494-427e-a675-b40ff3e956da",
+      "id": "ecde7f3e-116d-4191-a940-695791f6a42f",
       "title": "Latency p50 / p95 / p99 (ms) by scenario",
       "description": "Tail latency from the ai_request_latency_ms histogram. The 'slow' scenario should stand out clearly at p95/p99.",
       "panelTypes": "graph",
@@ -176,8 +176,8 @@
                 "isColumn": true,
                 "isJSON": false
               },
-              "aggregateOperator": "p50",
-              "timeAggregation": "",
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
               "spaceAggregation": "p50",
               "temporality": "Cumulative",
               "functions": [],
@@ -213,8 +213,8 @@
                 "isColumn": true,
                 "isJSON": false
               },
-              "aggregateOperator": "p95",
-              "timeAggregation": "",
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
               "spaceAggregation": "p95",
               "temporality": "Cumulative",
               "functions": [],
@@ -250,8 +250,8 @@
                 "isColumn": true,
                 "isJSON": false
               },
-              "aggregateOperator": "p99",
-              "timeAggregation": "",
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
               "spaceAggregation": "p99",
               "temporality": "Cumulative",
               "functions": [],
@@ -282,11 +282,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "d1607d52-e467-42ed-ba3a-6a6257203c37"
+        "id": "5c1b6370-8cb8-4043-b684-600beca2f2e4"
       }
     },
     {
-      "id": "1b1abf5b-cb4b-4e6d-a12b-eb4435cd101a",
+      "id": "ba49583c-410b-46b5-85ec-061156ee685d",
       "title": "Error rate (%)",
       "description": "Share of requests that failed, as a formula over two counters. Reads as a percentage so a threshold ('>5%') is meaningful regardless of traffic volume.",
       "panelTypes": "graph",
@@ -372,11 +372,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "819d7e18-d190-4456-8df3-b2de744548e4"
+        "id": "ca263934-4940-47f9-b5a7-5cbb7288eab4"
       }
     },
     {
-      "id": "7475d310-bec8-43dc-9720-f6c3239f4db7",
+      "id": "798f25d2-ae13-41cb-8e27-ed8ddf3c821b",
       "title": "Token usage (tokens/s): input vs output",
       "description": "Input vs output token throughput. Output tokens cost 5x input, so this shows what is actually driving spend.",
       "panelTypes": "graph",
@@ -455,11 +455,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "6433fa81-9aa8-4860-9c08-d1645371fb0e"
+        "id": "49b42f40-28fa-4f99-887c-ee585b11f83b"
       }
     },
     {
-      "id": "30cb6472-dcf8-4c23-a36f-24aa6e023c8e",
+      "id": "0578bb57-3723-4f61-b1cf-16aef0f0de50",
       "title": "Estimated spend (cumulative USD)",
       "description": "Running total of estimated cost. The line only goes up; its slope is your burn rate. Answers 'how much has this app cost so far?'",
       "panelTypes": "graph",
@@ -509,11 +509,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "7e53bd33-5b2f-4265-ab82-abb68fd264bf"
+        "id": "b17d85c2-cf54-41c0-b44d-815bf3f0eaab"
       }
     },
     {
-      "id": "69bc6ea1-e2e6-46c3-9ac2-80fd6e9e074c",
+      "id": "15b52d39-bc8c-488e-9a64-dd044969269a",
       "title": "Top sessions by estimated cost (USD)",
       "description": "Cost attributed per session_id, ranked. Turns 'the app is expensive' into 'THIS session/user is expensive' \u2014 the actionable version.",
       "panelTypes": "table",
@@ -571,11 +571,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "59b69b08-a6ec-47e4-979c-5b07df0ee7c1"
+        "id": "554476ed-717b-40a6-ad45-8827c906a447"
       }
     },
     {
-      "id": "3bd08173-34cd-4d33-91a0-13e3185f4105",
+      "id": "550a2212-db7c-476b-94d6-cede4db7a958",
       "title": "% requests under 2000ms SLO",
       "description": "SLO attainment = requests_under_slo / requests_total * 100. Watch it stay above the target line (e.g. 99%); a dip means the error budget is burning.",
       "panelTypes": "graph",
@@ -661,11 +661,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "5250d61f-97f4-4415-bbec-b23eda6f8351"
+        "id": "fd56cfb5-8bf6-41e5-bfb7-13e7bfc84458"
       }
     },
     {
-      "id": "d41da01a-61b4-46d4-abf0-a1efe48a0424",
+      "id": "248d3fa4-699f-467d-82e8-bf2b9cfb01bf",
       "title": "Recent error logs (cross-signal entry point)",
       "description": "The structured error logs. Each row carries trace_id + session_id: click a trace_id to jump to the exact trace, then find its spike in the metric panels above. This is the trace<->log<->metric loop.",
       "panelTypes": "list",
@@ -741,11 +741,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "78c45321-fa18-4d4a-8a1a-844d5585b1d3"
+        "id": "7ad65543-e66e-40ce-9025-4e32ed955c9f"
       }
     },
     {
-      "id": "f5167fbf-6ebb-4b94-914a-0c69d2a35645",
+      "id": "5a82dc22-6a78-40ff-a262-0fb57f39258b",
       "title": "Local vs Production \u2014 p95 latency (ms)",
       "description": "The SAME endpoint's p95 latency, split by deployment.environment. Local is tight and predictable; production shows real-world variance (network hops, cold starts, provider jitter). This is 'works on my machine' vs reality, made measurable.",
       "panelTypes": "graph",
@@ -771,8 +771,8 @@
                 "isColumn": true,
                 "isJSON": false
               },
-              "aggregateOperator": "p95",
-              "timeAggregation": "",
+              "aggregateOperator": "rate",
+              "timeAggregation": "rate",
               "spaceAggregation": "p95",
               "temporality": "Cumulative",
               "functions": [],
@@ -803,11 +803,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "5348cc04-375e-401c-aab3-7a578080def6"
+        "id": "70a77807-1ca2-4691-857b-e6e768814d63"
       }
     },
     {
-      "id": "c91a5932-a0f3-4404-b7fe-cb01f4247e6f",
+      "id": "9a184d66-7402-4c89-8373-f907589e0408",
       "title": "Local vs Production \u2014 error rate (%)",
       "description": "Error rate split by environment. Locally, failures are mostly the simulated `fail` scenario; in production, transient failures also show up organically. Same code, two different realities.",
       "panelTypes": "graph",
@@ -909,11 +909,11 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "59901fae-e269-494e-8aaa-476c36d8975e"
+        "id": "b41bc7c5-9926-4704-9802-395edc434fd9"
       }
     },
     {
-      "id": "115357c4-ebcd-45a8-bdfa-8f579b3035eb",
+      "id": "764f0a66-94cf-4778-9f28-7d3c6619f318",
       "title": "Local vs Production \u2014 estimated spend (USD)",
       "description": "Cumulative estimated spend split by environment. Confirms cost is consistent across the same code \u2014 or reveals prod retries/latency quietly inflating it.",
       "panelTypes": "graph",
@@ -971,7 +971,7 @@
         },
         "promql": [],
         "clickhouse_sql": [],
-        "id": "53375e8b-861e-4afa-b92e-60edb1158b74"
+        "id": "df02850c-d0ca-498e-a693-3a1be79f69f2"
       }
     }
   ],
